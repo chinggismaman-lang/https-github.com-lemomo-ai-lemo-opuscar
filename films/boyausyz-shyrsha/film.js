@@ -44,7 +44,7 @@ function rays(L, cx, cy, r0, r1, n, t, seed, w = 6) {
   for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .15, k = 1 + .18 * Math.sin(i * 2.4 + Math.floor(t * 6)); line(L, [[cx + Math.cos(a) * r0, cy + Math.sin(a) * r0], [cx + Math.cos(a) * r1 * k, cy + Math.sin(a) * r1 * k]], { col: K.yellow, w, p: .95, seed: seed + i }); }
 }
 
-function drawTree(C, t) {
+function drawTree(C, t, top = C) {
   const k = bendAt(t), B = ([x, h]) => bent(x, h, k);
   const d = i => seg(t, .5 + i * .45, 1.3 + i * .45);
   if (t > .3) part(C, [[-28, 0], [-24, 50], [-22, 95], [22, 95], [24, 50], [28, 0]].map(B), t > 6.3 ? { col: K.brown, p: .85, gap: 8, w: 10, seed: 5, draw: seg(t, 6.3, 6.8) } : null, { col: K.ink, w: 7, seed: 6, draw: seg(t, .3, .7) });
@@ -80,7 +80,7 @@ function drawTree(C, t) {
     line(C.l, m, { col: K.ink, w: 7, seed: 95 });
   }
   if (t >= 20) {
-    const [x, y] = B([0, TH + 26]); star(C, x, y, 56, k);
+    const [x, y] = B([0, TH + 26]); star(t < 21 ? top : C, x, y, 56, k);   // in front of the girl while she lets go
     if (t >= 22) return [x, y];
   }
   return null;
@@ -227,8 +227,8 @@ function frame(t) {
   [CAM.x, CAM.y, CAM.s] = cam(t);
   [F, L, FX, SK, ST].forEach(clear); clearGroup(TR); clearGroup(FR);
   backdrop(F, L, t); snow(FX, t);
-  const lit = drawTree(TR, t);
   hare(FR, t); bird(FR, t); girl(FR, t);
+  const lit = drawTree(TR, t, FR);
   if (lit) { const r = eo(seg(t, 22, 22.35)); rays(FX, lit[0], lit[1], 72, 72 + 62 * r, 12, t, 700, 8);
     if (t > 23) BALLS.forEach(([x, h], i) => { if ((Math.floor(t * 2) + i) % 2) { const [bx, by] = bent(x, h, bendAt(t)); rays(TR.l, bx, by, 33, 47, 8, t, 720 + i * 9, 4); } }); }
   if (t > 24) {
